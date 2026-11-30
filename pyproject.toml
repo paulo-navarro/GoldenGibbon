@@ -13,6 +13,7 @@ dependencies = [
     "psycopg2-binary>=2.9,<3",
     "alembic>=1.13,<2",
     "celery[redis]>=5.4,<6",
+    "kombu>=5.6,<5.7",  # 5.7 requires redis-py>=6.1 (we pin redis<6)
     "packaging",  # kombu.transport.redis imports it but does not declare it
     "redis>=5.0,<6",
     "python-binance>=1.0,<2",
