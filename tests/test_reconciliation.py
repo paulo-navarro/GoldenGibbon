@@ -582,12 +582,12 @@ class TestStartupReconciliation:
     """Verify worker_ready signal triggers reconciliation."""
 
     def test_startup_enqueues_reconciliation(self):
-        """worker_ready signal fires → run_reconciliation.delay() called."""
+        """worker_ready signal fires → run_reconciliation.apply_async() called."""
         with patch("core.tasks.run_reconciliation") as mock_task:
             from core.celery_app import _reconcile_on_startup
 
             _reconcile_on_startup(sender=None)
-            mock_task.delay.assert_called_once()
+            mock_task.apply_async.assert_called_once()
 
     def test_startup_skips_when_disabled(self):
         """reconcile_on_startup=False → task not enqueued."""
@@ -602,7 +602,7 @@ class TestStartupReconciliation:
                 from core.celery_app import _reconcile_on_startup
 
                 _reconcile_on_startup(sender=None)
-                mock_task.delay.assert_not_called()
+                mock_task.apply_async.assert_not_called()
         finally:
             settings.live_trading.reconcile_on_startup = original
 

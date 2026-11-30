@@ -162,7 +162,7 @@ class TestStreamRunnerOnUpdate:
 class TestStreamRunnerOnClose:
     """Tests for the stream runner's on_close callback."""
 
-    @patch("core.tasks.run_strategy_tick.delay")
+    @patch("core.tasks.run_strategy_tick.apply_async")
     @patch("core.events.EventPublisher.publish")
     def test_publishes_candle_received(self, mock_publish, mock_delay):
         from core.data.stream_runner import on_close
@@ -190,7 +190,7 @@ class TestStreamRunnerOnClose:
         data = candle_calls[0][0][2]
         assert data["source"] == "websocket"
 
-    @patch("core.tasks.run_strategy_tick.delay")
+    @patch("core.tasks.run_strategy_tick.apply_async")
     @patch("core.events.EventPublisher.publish")
     def test_triggers_strategy_tick(self, mock_publish, mock_delay):
         from core.data.stream_runner import on_close
@@ -210,7 +210,7 @@ class TestStreamRunnerOnClose:
         on_close(update)
         mock_delay.assert_called_once()
 
-    @patch("core.tasks.run_strategy_tick.delay")
+    @patch("core.tasks.run_strategy_tick.apply_async")
     @patch("core.events.EventPublisher.publish")
     def test_deduplication_prevents_double_trigger(self, mock_publish, mock_delay):
         from core.data.stream_runner import on_close
@@ -233,7 +233,7 @@ class TestStreamRunnerOnClose:
         # Only one tick trigger
         assert mock_delay.call_count == 1
 
-    @patch("core.tasks.run_strategy_tick.delay")
+    @patch("core.tasks.run_strategy_tick.apply_async")
     @patch("core.events.EventPublisher.publish")
     def test_different_candles_both_trigger(self, mock_publish, mock_delay):
         from core.data.stream_runner import on_close

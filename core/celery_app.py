@@ -51,6 +51,11 @@ app.conf.update(
     task_acks_late=True,          # re-queue if worker dies mid-task
     task_reject_on_worker_lost=True,
     task_track_started=True,
+    # Redis re-delivers an unacked task after visibility_timeout. With
+    # acks_late, a task running longer than this is executed twice, so it
+    # must exceed the longest job (backtests). Periodic tasks below carry
+    # ``expires`` so a lagging worker drops stale ticks instead of piling up.
+    broker_transport_options={"visibility_timeout": 7200},
 
     # ── Concurrency ──────────────────────────────────────────────────
     worker_prefetch_multiplier=1,   # one task at a time per worker
@@ -66,12 +71,14 @@ app.conf.update(
             # 1 min past each 15m boundary — Binance needs a moment to
             # finalise the candle at the exact boundary.
             "schedule": crontab(minute="1,16,31,46"),
+            "options": {"expires": 10 * 60},
         },
         "run-strategy-tick-15m": {
             "task": "core.tasks.run_strategy_tick",
             # 2 min past each 15m boundary — gives fetch_candles
             # ~60 s to populate the DB cache before the tick runs.
             "schedule": crontab(minute="2,17,32,47"),
+            "options": {"expires": 10 * 60},
         },
         "reconciliation-2m": {
             "task": "core.tasks.run_reconciliation",
@@ -80,6 +87,9 @@ app.conf.update(
             "schedule": float(
                 int(os.environ.get("GG_RECONCILIATION_INTERVAL_MIN", "2")) * 60
             ),
+            "options": {"expires": float(
+                int(os.environ.get("GG_RECONCILIATION_INTERVAL_MIN", "2")) * 60 - 5
+            )},
         },
         "sync-exchange-balances-2m": {
             "task": "core.tasks.sync_exchange_balances",
@@ -88,11 +98,15 @@ app.conf.update(
             "schedule": float(
                 int(os.environ.get("GG_RECONCILIATION_INTERVAL_MIN", "2")) * 60 // 2
             ),
+            "options": {"expires": float(
+                int(os.environ.get("GG_RECONCILIATION_INTERVAL_MIN", "2")) * 60 // 2 - 5
+            )},
         },
         "heartbeat-60s": {
             "task": "core.tasks.emit_heartbeat",
             # Every 60 seconds — proves both Beat and a worker are alive.
             "schedule": 60.0,
+            "options": {"expires": 55},
         },
     },
 )
@@ -215,7 +229,7 @@ def _reconcile_on_startup(**_kwargs: object) -> None:
         # ── Async full reconciliation ────────────────────────────────
         from core.tasks import run_reconciliation
 
-        run_reconciliation.delay()
+        run_reconciliation.apply_async(expires=5 * 60)
     except Exception:  # pragma: no cover – best-effort
         import logging
 

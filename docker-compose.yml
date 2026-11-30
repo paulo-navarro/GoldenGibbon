@@ -1,3 +1,5 @@
+name: goldengibbon
+
 services:
   # ── App (dev) ──────────────────────────────────
   app:
@@ -5,6 +7,7 @@ services:
       context: .
       target: dev
     container_name: trade-app
+    init: true
     env_file: .env
     volumes:
       - .:/app
@@ -24,6 +27,7 @@ services:
       context: .
       target: prod
     container_name: trade-app-prod
+    init: true
     env_file: .env
     depends_on:
       postgres:
@@ -40,6 +44,7 @@ services:
       context: .
       target: dev
     container_name: trade-api
+    init: true
     env_file: .env
     volumes:
       - .:/app
@@ -65,6 +70,7 @@ services:
       context: .
       target: prod
     container_name: trade-api
+    init: true
     env_file: .env
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
@@ -89,6 +95,7 @@ services:
       context: .
       target: dev
     container_name: trade-celery-worker
+    init: true
     env_file: .env
     volumes:
       - .:/app
@@ -111,6 +118,7 @@ services:
       context: .
       target: prod
     container_name: trade-celery-worker
+    init: true
     env_file: .env
     depends_on:
       postgres:
@@ -135,6 +143,7 @@ services:
       context: .
       target: dev
     container_name: trade-celery-beat
+    init: true
     env_file: .env
     volumes:
       - .:/app
@@ -157,6 +166,7 @@ services:
       context: .
       target: prod
     container_name: trade-celery-beat
+    init: true
     env_file: .env
     depends_on:
       postgres:
@@ -179,6 +189,7 @@ services:
       context: .
       target: dev
     container_name: trade-ws-feed
+    init: true
     env_file: .env
     volumes:
       - .:/app
@@ -203,6 +214,7 @@ services:
       context: .
       target: prod
     container_name: trade-ws-feed
+    init: true
     env_file: .env
     depends_on:
       postgres:
@@ -225,6 +237,7 @@ services:
       context: ./frontend
       target: dev
     container_name: trade-frontend
+    init: true
     environment:
       VITE_API_TARGET: "http://api:8000"
       VITE_WS_TARGET: "ws://api:8000"
@@ -244,6 +257,7 @@ services:
       context: ./frontend
       target: prod
     container_name: trade-frontend
+    init: true
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-5858}:80"
     depends_on:
@@ -256,6 +270,7 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: trade-postgres
+    init: true
     env_file: .env
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -271,6 +286,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: trade-redis
+    init: true
     ports:
       - "127.0.0.1:6379:6379"
     volumes:

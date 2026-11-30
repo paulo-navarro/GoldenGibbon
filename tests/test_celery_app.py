@@ -141,7 +141,7 @@ class TestStartupRecovery:
             assert mock_recover.call_count == 1
             assert mock_lost.call_count == 1
             # Full reconciliation enqueued async
-            mock_task.delay.assert_called_once()
+            mock_task.apply_async.assert_called_once()
 
     def test_skipped_when_disabled(self):
         """When reconcile_on_startup=False, nothing runs."""
@@ -159,7 +159,7 @@ class TestStartupRecovery:
 
             _reconcile_on_startup()
 
-            mock_task.delay.assert_not_called()
+            mock_task.apply_async.assert_not_called()
 
 
 # ── Task stubs ───────────────────────────────────────────────────────────────

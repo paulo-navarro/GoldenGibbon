@@ -124,11 +124,11 @@ def on_close(update: dict) -> None:
         open_time=update["open_time"].isoformat(),
     )
 
-    # 2. Trigger strategy tick immediately (non-blocking .delay())
+    # 2. Trigger strategy tick immediately (non-blocking; expires like the beat tick)
     try:
         from core.tasks import run_strategy_tick
 
-        run_strategy_tick.delay()
+        run_strategy_tick.apply_async(expires=10 * 60)
         logger.info("stream_runner.tick_triggered", symbol=update["symbol"])
     except Exception as exc:
         logger.error("stream_runner.tick_trigger_failed", error=str(exc))

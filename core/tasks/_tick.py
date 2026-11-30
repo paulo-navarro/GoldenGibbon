@@ -819,7 +819,8 @@ def run_strategy_tick(self) -> Dict[str, Any]:  # noqa: ANN001
         for strategy_name, symbol, _ in pairs
     )
 
-    result = job.apply_async()
+    # Same window as the beat entry: a tick older than this is stale.
+    result = job.apply_async(expires=10 * 60)
 
     logger.info(
         "run_strategy_tick: dispatched",
