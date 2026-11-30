@@ -13,6 +13,7 @@ dependencies = [
     "psycopg2-binary>=2.9,<3",
     "alembic>=1.13,<2",
     "celery[redis]>=5.4,<6",
+    "packaging",  # kombu.transport.redis imports it but does not declare it
     "redis>=5.0,<6",
     "python-binance>=1.0,<2",
     "pydantic>=2.6,<3",
