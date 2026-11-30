@@ -13,7 +13,7 @@ iteration.
 ## Setup (once per session)
 
 ```bash
-cd /home/paulo/projects/GoldenGibbon
+cd /home/paulo/projects/workspace/repos/GoldenGibbon
 docker compose up -d postgres          # exposes 127.0.0.1:5444 (host) → 5432
 source .venv-test/bin/activate         # the test venv (NOT venv/.venv — they don't exist)
 export POSTGRES_HOST=localhost POSTGRES_PORT=5444

@@ -11,7 +11,7 @@ v5 + react-table v8, zustand stores. `node_modules` is already installed.
 ## Validation commands
 
 ```bash
-cd /home/paulo/projects/GoldenGibbon/frontend
+cd /home/paulo/projects/workspace/repos/GoldenGibbon/frontend
 npx tsc -b            # typecheck — must produce NO output
 npx eslint src/path/to/changed-files.tsx
 npm run build         # optional; see caveat below
