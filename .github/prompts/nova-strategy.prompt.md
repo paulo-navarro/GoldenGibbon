@@ -4,6 +4,6 @@ argument-hint: "<strategy name> — <brief description of logic>"
 agent: agent
 ---
 
-Load and follow the [`/strategy`](../skills/strategy/SKILL.md) skill to create a complete new trading strategy.
+Load and follow the [`/gg-strategy`](../../../../SKILLS/skills/gg-strategy/SKILL.md) skill to create a complete new trading strategy.
 
 Strategy to create: $input
