@@ -253,6 +253,12 @@ services:
 
   # ── Frontend (prod) ────────────────────────────
   frontend-prod:
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     build:
       context: ./frontend
       target: prod
